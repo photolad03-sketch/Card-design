@@ -465,3 +465,127 @@
             <div class="glass mx-4 p-4 rounded-2xl my-6 border border-amber-500/20">
                 <p class="font-arabic text-lg text-stone-700 dark:text-stone-300 leading-loose">"وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً..."</p>
                 <p id="Normally I can help with things like this, but I don't seem to have access to that content. You can try again or ask me for something else.
+function copyLink() {
+    const url = window.location.href;
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url)
+            .then(() => {
+                alert("✅ Invitation link copied successfully!");
+            })
+            .catch(() => fallbackCopy(url));
+    } else {
+        fallbackCopy(url);
+    }
+}
+
+function fallbackCopy(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.left = "-9999px";
+
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+
+    try {
+        document.execCommand("copy");
+        alert("✅ Invitation link copied!");
+    } catch (err) {
+        prompt("Copy this link manually:", text);
+    }
+
+    document.body.removeChild(textArea);
+}
+
+async function shareInvite() {
+
+    const shareData = {
+        title: document.title,
+        text: "💍 You're invited to our Wedding Ceremony.",
+        url: window.location.href
+    };
+
+    if (navigator.share) {
+
+        try {
+            await navigator.share(shareData);
+        } catch (e) {
+            console.log(e);
+        }
+
+    } else {
+
+        const menu = `
+Choose Share Option
+
+1 = WhatsApp
+2 = Facebook
+3 = Telegram
+4 = Copy Link
+`;
+
+        const choice = prompt(menu);
+
+        switch (choice) {
+
+            case "1":
+                window.open(
+                    "https://wa.me/?text=" +
+                    encodeURIComponent(
+                        shareData.text + "\n\n" + shareData.url
+                    ),
+                    "_blank"
+                );
+                break;
+
+            case "2":
+                window.open(
+                    "https://www.facebook.com/sharer/sharer.php?u=" +
+                    encodeURIComponent(shareData.url),
+                    "_blank"
+                );
+                break;
+
+            case "3":
+                window.open(
+                    "https://t.me/share/url?url=" +
+                    encodeURIComponent(shareData.url),
+                    "_blank"
+                );
+                break;
+
+            default:
+                copyLink();
+        }
+    }
+        }
+        <div class="loader"></div>
+        .loader{
+
+width:70px;
+
+height:70px;
+
+border:6px solid rgba(255,255,255,.3);
+
+border-top:6px solid gold;
+
+border-radius:50%;
+
+animation:spin 1s linear infinite;
+
+margin:auto;
+
+}
+
+@keyframes spin{
+
+100%{
+
+transform:rotate(360deg);
+
+}
+
+        }
