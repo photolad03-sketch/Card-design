@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Premium Wedding Card Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital@0;1&family=Great+Vibes&family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; 
+            scroll-behavior: smooth; 
+            overflow-x: hidden; 
+        }
+        .font-arabic { font-family: 'Amiri', serif; }
+        .font-wedding { font-family: 'Great Vibes', cursive; }
+        
+        /* 🕌 Islamic Geometric Background */
+        .islamic-bg {
+            background-color: #fdfbf7;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 0l30 30-30 30L0 30z' fill='%23d4af37' fill-opacity='0.04'/%3E%3C/svg%3E");
+        }
+        .dark .islamic-bg {
+            background-color: #121212;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 0l30 30-30 30L0 30z' fill='%23d4af37' fill-opacity='0.08'/%3E%3C/svg%3E");
+        }
+        
+        /* ✨ Glassmorphism UI */
+        .glass {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .dark .glass {
+            background: rgba(30, 30, 30, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        /* 🌸 Flower Petals Falling Animation */
+        .petal {
+            position: absolute;
+            background: #ffb7c5;
+            border-radius: 150% 0 150% 150%;
+            pointer-events: none;
+            opacity: 0.8;
+            animation: swoop linear infinite;
+            z-index: 25;
+        }
+        @keyframes swoop {
+            0% { top: -10%; left: var(--left-start); transform: rotate(0deg); }
+            100% { top: 110%; left: var(--left-end); transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="islamic-bg text-stone-800 dark:text-stone-100 transition-colors duration-300">
+
+    <!-- 🎵 Audio Upload and Auto Play -->
+    <audio id="bg-music" loop></audio>
+
+    <!-- ==================== [A] ADMIN / INPUT SYSTEM PANEL ==================== -->
+    <div id="admin-panel" class="max-w-xl mx-auto my-10 p-6 bg-white dark:bg-stone-950 rounded-3xl shadow-2xl border border-amber-500/20 block">
+        <div class="text-center mb-6">
+            <span class="text-3xl text-amber-500">🕌</span>
+            <h2 class="text-2xl font-bold mt-2 text-amber-600 dark:text-amber-400">Wedding Card Generator</h2>
+            <p class="text-xs text-stone-500 mt-1">আপনার তথ্যগুলো দিয়ে প্রিমিয়াম কার্ডের লিংক তৈরি করুন</p>
+        </div>
+        
+        <form id="creator-form" class="space-y-4 text-stone-800 dark:text-white">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">🤵 বরের নাম (Groom Name)</label>
+                    <input type="text" id="inp-groom" required class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="উমর আলী">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">👰 কনের নাম (Bride Name)</label>
+                    <input type="text" id="inp-bride" required class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="আয়েশা সিদ্দিকা">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">👨‍👩‍👧 বরের পিতা-মাতা (ঐচ্ছিক)</label>
+                    <input type="text" id="inp-gparents" class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="আব্দুল্লাহ ও আমিনা">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">👨‍👩‍👧 কনের পিতা-মাতা (ঐচ্ছিক)</label>
+                    <input type="text" id="inp-bparents" class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="আব্দুর রহমান ও ফাতেমা">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">🖼️ বরের ছবি (Image URL)</label>
+                    <input type="url" id="inp-gimg" class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="https://...">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">🖼️ কনের ছবি (Image URL)</label>
+                    <input type="url" id="inp-bimg" class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="https://...">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">🎵 অডিও মিউজিক লিংক (Audio Direct MP3 URL)</label>
+                <input type="url" id="inp-music" class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="https://example.com/music.mp3">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">📆 বিয়ের তারিখ</label>
+                    <input type="date" id="inp-date" required class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800 text-stone-900">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">📍 গুগল ম্যাপ লিংক</label>
+                    <input type="url" id="inp-map" class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="https://maps.google.com/...">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">👤 অতিথির নাম (যার জন্য কার্ড বানাবেন)</label>
+                <input type="text" id="inp-guest" class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800" placeholder="জনাব কামাল উদ্দিন">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">🌐 কার্ডের ভাষা (Language Style)</label>
+                <select id="inp-lang" class="w-full px-3 py-2 border rounded-xl dark:bg-stone-800 text-stone-900 dark:text-white">
+                    <option value="bn">Bengali (বাংলা)</option>
+                    <option value="syl">Sylheti System (সিলেটি ধামাকা)</option>
+                    <option value="en">English (ইংরেজি)</option>
+                    <option value="ar">Arabic (আরবি)</option>
+                </select>
+            </div>
+
+            <button type="button" onclick="generateWeddingLink()" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold rounded-xl shadow-lg transition">🚀 তৈরি করুন প্রিমিয়াম কার্ড লিংক</button>
+        </form>
+
+        <!-- Generated Link Container -->
+        <div id="output-link-box" class="mt-6 p-4 bg-amber-50 dark:bg-stone-900 rounded-2xl border border-amber-500/30 hidden space-y-3">
+            <p class="text-xs font-bold text-amber-700 dark:text-amber-400">🎉 আপনার ডিজিটাল ইনভিটেশন কার্ড লিংক তৈরি!</p>
+            <input type="text" id="generated-url" readonly class="w-full p-2 text-xs border rounded-lg bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300">
+            <div class="flex gap-2">
+                <button onclick="copyAdminLink()" class="flex-1 py-2 bg-stone-800 text-white text-xs font-bold rounded-lg hover:bg-stone-700">📋 লিংক কপি করুন</button>
+                <button onclick="testAdminLink()" class="flex-1 py-2 bg-amber-500 text-stone-950 text-xs font-bold rounded-lg hover:bg-amber-600">👁️ কার্ডটি দেখুন</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== [B] BEAUTIFUL WELCOME SCREEN ==================== -->
+    <div id="welcome-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-stone-900 text-white p-6 transition-all duration-1000 hidden">
+        <div class="absolute inset-0 opacity-10 islamic-bg"></div>
+        <div class="text-center z-10 max-w-md">
+            <p class="font-arabic text-4xl text-amber-400 mb-6">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+            <p id="welcome-subtitle" class="text-xs uppercase tracking-widest text-stone-400 mb-2">You are cordially invited to the wedding of</p>
+            <h1 id="welcome-couple" class="font-wedding text-5xl text-amber-200 my-4">Groom & Bride</h1>
+            
+            <!-- Personal Greetings by Guest Name (via Link) -->
+            <div id="guest-container" class="my-6 hidden glass p-4 rounded-xl">
+                <p id="welcome-dear" class="text-stone-300 text-sm italic">Dear Beloved Guest,</p>
+                <p id="guest-name" class="text-xl font-semibold text-amber-400 mt-1"></p>
+            </div>
+
+            <button onclick="openInvitation()" class="mt-8 px-8 py-3 bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                <i class="fa-solid fa-envelope-open mr-2"></i> <span id="btn-open">Open Invitation</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 🌙 Dark/Light Mode & Audio Controller Sticky Buttons -->
+    <div id="utility-buttons" class="fixed top-4 right-4 z-40 flex flex-col gap-2 hidden">
+        <button onclick="toggleDarkMode()" class="p-3 rounded-full glass shadow-md text-amber-600 dark:text-amber-400"><i id="theme-icon" class="fa-solid fa-moon"></i></button>
+        <button onclick="toggleMusic()" id="music-btn" class="p-3 rounded-full glass shadow-md text-amber-600 dark:text-amber-400 hidden"><i id="music-icon" class="fa-solid fa-volume-xmark"></i></button>
+    </div>
+
+    <!-- ==================== [C] MAIN INVITATION CARD (Responsive Design) ==================== -->
+    <div id="main-content" class="hidden opacity-0 transition-opacity duration-1000 max-w-lg mx-auto min-h-screen shadow-2xl relative pb-20 bg-stone-50/50 dark:bg-stone-900/50">
+        
+        <!-- 🌸 Flower Petals Falling Container -->
+        <div id="petals-container" class="absolute inset-0 overflow-hidden pointer-events-none z-20"></div>
+
+        <!-- HERO HEADER SECTION -->
+        <header class="relative text-center py-16 px-6 border-b border-amber-500/20">
+            <div class="text-amber-600 dark:text-amber-400 font-arabic text-2xl mb-4">﷽</div>
+            <p id="main-subtitle" class="text-xs uppercase tracking-widest text-stone-500">The Wedding Celebration of</p>
+            <h2 id="main-couple" class="font-wedding text-6xl text-amber-600 dark:text-amber-400 my-6">Groom & Bride</h2>
+            
+            <!-- 📖 Quran Verses (Modifiable Translation) -->
+            <div class="glass mx-4 p-4 rounded-2xl my-6 border border-amber-500/20">
+                <p class="font-arabic text-lg text-stone-700 dark:text-stone-300 leading-loose">"وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً..."</p>
+                <p id="Normally I can help with things like this, but I don't seem to have access to that content. You can try again or ask me for something else.
